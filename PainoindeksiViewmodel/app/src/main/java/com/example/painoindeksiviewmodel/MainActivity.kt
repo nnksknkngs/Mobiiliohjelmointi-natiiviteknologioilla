@@ -29,24 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.res.stringResource
 
-class HrViewModel: ViewModel() {
-    var ageInput by mutableStateOf("")
-
-    private val age: Int
-        get () {
-            return ageInput.toIntOrNull() ?: 0
-        }
-
-    val upper: Float
-        get() {
-            return if (age> 0) (220 - age) * 0.85f else 0f
-        }
-
-    val lower: Float
-        get() {
-            return if (age>0) (220 - age) * 0.65f else 0f
-        }
-}
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,7 +36,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             PainoindeksiViewmodelTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    HeartRateLimits (
+                    BmiScreen(
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -64,34 +46,42 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun HeartRateLimits(modifier: Modifier = Modifier, hrViewModel: HrViewModel = viewModel()) {
-    Column (
-        modifier = modifier.padding(all = 8.dp),
+fun BmiScreen(
+    modifier: Modifier = Modifier,
+    bmiViewModel: BmiViewModel = viewModel()
+) {
+    Column(
+        modifier = modifier.padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = stringResource(R.string.hr_limits),
+            text = "BMI Calculator",
             style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
+
         OutlinedTextField(
-            value = hrViewModel.ageInput,
-            onValueChange = { hrViewModel.ageInput = it },
-            label = { Text(stringResource(R.string.age)) },
+            value = bmiViewModel.heightInput,
+            onValueChange = { bmiViewModel.heightInput = it },
+            label = { Text("Height (m)") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth()
         )
-        Text(text=stringResource(R.string.result_is,hrViewModel.lower,hrViewModel.upper))
-    }
-}
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    PainoindeksiViewmodelTheme {
-        HeartRateLimits()
+        OutlinedTextField(
+            value = bmiViewModel.weightInput,
+            onValueChange = { bmiViewModel.weightInput = it },
+            label = { Text("Weight (kg)") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Text(
+            text = "Your BMI is %.2f".format(bmiViewModel.bmi),
+            style = MaterialTheme.typography.bodyLarge
+        )
     }
 }
